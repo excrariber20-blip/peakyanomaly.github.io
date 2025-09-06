@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honor of Kings - Draft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .draft-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ffd700, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .game-info {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+        }
+
+        .teams-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            gap: 40px;
+        }
+
+        .team {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .team h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .blue-team h2 {
+            background: linear-gradient(45deg, #4a90e2, #7bb3f0);
+            color: white;
+        }
+
+        .red-team h2 {
+            background: linear-gradient(45deg, #e74c3c, #ff6b6b);
+            color: white;
+        }
+
+        .ban-section, .pick-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+
+        .champion-slots {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .champion-slot {
+            width: 60px;
+            height: 60px;
+            border: 2px solid;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .blue-team .champion-slot {
+            border-color: #4a90e2;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+        }
+
+        .red-team .champion-slot {
+            border-color: #e74c3c;
+            background: linear-gradient(135deg, #8b2635, #a73744);
+        }
+
+        .champion-slot:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .champion-slot.filled {
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .champion-slot.current-pick {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px #ffd700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px #ffd700; }
+            50% { box-shadow: 0 0 30px #ffd700, 0 0 40px #ffd700; }
+            100% { box-shadow: 0 0 20px #ffd700; }
+        }
+
+        .champions-grid {
+            margin-top: 30px;
+        }
+
+        .role-section {
+            margin-bottom: 25px;
+        }
+
+        .role-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding: 8px 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .champions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .champion-card {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #555;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .champion-card:hover {
+            border-color: #ffd700;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .champion-card.banned {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #8b0000, #a52a2a);
+        }
+
+        .champion-card.picked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #006400, #228b22);
+        }
+
+        /* Marco Polo with real image */
+        .champion-card[data-champion="Marco Polo"] {
+            background-image: url('https://static.wikia.nocookie.net/honor-of-kings/images/0/0d/Marco_Polo-circle-big.png/revision/latest?cb=20250106023602');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+            font-weight: bold;
+        }
+
+        .champion-card[data-champion="Marco Polo"]:hover {
+            border-color: #ffd700;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .current-turn {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: linear-gradient(45deg, #ff6b35, #ffd700);
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .ban-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(139, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #e74c3c, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="draft-container">
+        <div class="header">
+            <h1>Honor of Kings</h1>
+            <div class="game-info">Game 1 - Ranked Draft</div>
+        </div>
+
+        <div class="controls">
+            <button class="reset-btn" onclick="resetDraft()">🔄 Reset Draft</button>
+        </div>
+
+        <div class="current-turn" id="currentTurn">Blue Team - Ban Phase</div>
+
+        <div class="teams-section">
+            <div class="team blue-team">
+                <h2>Blue Team</h2>
+                
+                <div class="ban-section">
+                    <div class="section-title">Bans</div>
+                    <div class="champion-slots">
+                        <div class="champion-slot current-pick" id="blueBan1">Ban 1</div>
+                        <div class="champion-slot" id="blueBan2">Ban 2</div>
+                        <div class="champion-slot" id="blueBan3">Ban 3</div>
+                        <div class="champion-slot" id="blueBan4">Ban 4</div>
+                    </div>
+                </div>
+
+                <div class="pick-section">
+                    <div class="section-title">Picks</div>
+                    <div class="champion-slots">
+                        <div class="champion-slot" id="bluePick1">Pick 1</div>
+                        <div class="champion-slot" id="bluePick2">Pick 2</div>
+                        <div class="champion-slot" id="bluePick3">Pick 3</div>
+                        <div class="champion-slot" id="bluePick4">Pick 4</div>
+                        <div class="champion-slot" id="bluePick5">Pick 5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="team red-team">
+                <h2>Red Team</h2>
+                
+                <div class="ban-section">
+                    <div class="section-title">Bans</div>
+                    <div class="champion-slots">
+                        <div class="champion-slot" id="redBan1">Ban 1</div>
+                        <div class="champion-slot" id="redBan2">Ban 2</div>
+                        <div class="champion-slot" id="redBan3">Ban 3</div>
+                        <div class="champion-slot" id="redBan4">Ban 4</div>
+                    </div>
+                </div>
+
+                <div class="pick-section">
+                    <div class="section-title">Picks</div>
+                    <div class="champion-slots">
+                        <div class="champion-slot" id="redPick1">Pick 1</div>
+                        <div class="champion-slot" id="redPick2">Pick 2</div>
+                        <div class="champion-slot" id="redPick3">Pick 3</div>
+                        <div class="champion-slot" id="redPick4">Pick 4</div>
+                        <div class="champion-slot" id="redPick5">Pick 5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="champions-grid">
+            <div class="role-section">
+                <div class="role-title">🏰 Farmlane (Gold Lane)</div>
+                <div class="champions-row">
+                    <div class="champion-card" data-champion="Marco Polo">Marco<br>Polo</div>
+                    <div class="champion-card" data-champion="Garo">Garo</div>
+                    <div class="champion-card" data-champion="Huang Zhong">Huang<br>Zhong</div>
+                    <div class="champion-card" data-champion="Lu Ban">Lu Ban</div>
+                    <div class="champion-card" data-champion="Hou Yi">Hou Yi</div>
+                    <div class="champion-card" data-champion="Sun Shangxiang">Sun<br>Shangxiang</div>
+                    <div class="champion-card" data-champion="Irithel">Irithel</div>
+                    <div class="champion-card" data-champion="Baili Shouye">Baili<br>Shouye</div>
+                </div>
+            </div>
+
+            <div class="role-section">
+                <div class="role-title">🌲 Jungle</div>
+                <div class="champions-row">
+                    <div class="champion-card" data-champion="Lanling Wang">Lanling<br>Wang</div>
+                    <div class="champion-card" data-champion="Han Xin">Han Xin</div>
+                    <div class="champion-card" data-champion="Li Bai">Li Bai</div>
+                    <div class="champion-card" data-champion="Na Ke Lulu">Na Ke<br>Lulu</div>
+                    <div class="champion-card" data-champion="Dian Wei">Dian Wei</div>
+                    <div class="champion-card" data-champion="Zhao Yun">Zhao Yun</div>
+                    <div class="champion-card" data-champion="Jing Ke">Jing Ke</div>
+                    <div class="champion-card" data-champion="Pei Qinhu">Pei<br>Qinhu</div>
+                </div>
+            </div>
+
+            <div class="role-section">
+                <div class="role-title">⚡ Midlane</div>
+                <div class="champions-row">
+                    <div class="champion-card" data-champion="Diao Chan">Diao<br>Chan</div>
+                    <div class="champion-card" data-champion="Zhuge Liang">Zhuge<br>Liang</div>
+                    <div class="champion-card" data-champion="Wang Zhaojun">Wang<br>Zhaojun</div>
+                    <div class="champion-card" data-champion="Zhou Yu">Zhou Yu</div>
+                    <div class="champion-card" data-champion="Bu Zhihuoxian">Bu<br>Zhihuoxian</div>
+                    <div class="champion-card" data-champion="Zhenji">Zhenji</div>
+                    <div class="champion-card" data-champion="Yang Yuhuan">Yang<br>Yuhuan</div>
+                    <div class="champion-card" data-champion="Shangguan Waner">Shangguan<br>Waner</div>
+                </div>
+            </div>
+
+            <div class="role-section">
+                <div class="role-title">🛡️ Support</div>
+                <div class="champions-row">
+                    <div class="champion-card" data-champion="Cai Wenji">Cai<br>Wenji</div>
+                    <div class="champion-card" data-champion="Zhuang Zhou">Zhuang<br>Zhou</div>
+                    <div class="champion-card" data-champion="Zhang Fei">Zhang<br>Fei</div>
+                    <div class="champion-card" data-champion="Sun Bin">Sun Bin</div>
+                    <div class="champion-card" data-champion="Da Qiao">Da Qiao</div>
+                    <div class="champion-card" data-champion="Yao">Yao</div>
+                    <div class="champion-card" data-champion="Taiyi Zhenren">Taiyi<br>Zhenren</div>
+                    <div class="champion-card" data-champion="Guiguzi">Guiguzi</div>
+                </div>
+            </div>
+
+            <div class="role-section">
+                <div class="role-title">⚔️ Clash (Tank/Fighter)</div>
+                <div class="champions-row">
+                    <div class="champion-card" data-champion="Cheng Yaojin">Cheng<br>Yaojin</div>
+                    <div class="champion-card" data-champion="Xiang Yu">Xiang<br>Yu</div>
+                    <div class="champion-card" data-champion="Bai Qi">Bai Qi</div>
+                    <div class="champion-card" data-champion="Liu Chan">Liu<br>Chan</div>
+                    <div class="champion-card" data-champion="Lian Po">Lian Po</div>
+                    <div class="champion-card" data-champion="Su Lie">Su Lie</div>
+                    <div class="champion-card" data-champion="Meng Tian">Meng<br>Tian</div>
+                    <div class="champion-card" data-champion="Zhu Bajie">Zhu<br>Bajie</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPhase = 'ban';
+        let currentTeam = 'blue';
+        let banCount = { blue: 0, red: 0 };
+        let pickCount = { blue: 0, red: 0 };
+        let bannedChampions = [];
+        let pickedChampions = [];
+
+        const phases = [
+            'blue-ban', 'red-ban', 'blue-ban', 'red-ban', 
+            'blue-pick', 'red-pick', 'red-pick', 'blue-pick', 
+            'blue-pick', 'red-pick', 'red-ban', 'blue-ban', 
+            'red-ban', 'blue-ban', 'red-pick', 'blue-pick', 
+            'blue-pick', 'red-pick'
+        ];
+        let currentPhaseIndex = 0;
+
+        function updateCurrentTurn() {
+            const phase = phases[currentPhaseIndex];
+            if (!phase) {
+                document.getElementById('currentTurn').textContent = '🎉 Draft Complete!';
+                document.querySelectorAll('.current-pick').forEach(el => {
+                    el.classList.remove('current-pick');
+                });
+                return;
+            }
+            
+            const [team, action] = phase.split('-');
+            const teamName = team === 'blue' ? 'Blue Team' : 'Red Team';
+            const actionName = action === 'ban' ? 'Ban Phase' : 'Pick Phase';
+            
+            document.getElementById('currentTurn').textContent = `${teamName} - ${actionName}`;
+            
+            // Remove current-pick class from all slots
+            document.querySelectorAll('.current-pick').forEach(el => {
+                el.classList.remove('current-pick');
+            });
+            
+            // Add current-pick class to appropriate slot
+            if (action === 'ban') {
+                const count = team === 'blue' ? banCount.blue + 1 : banCount.red + 1;
+                const slot = document.getElementById(`${team}Ban${count}`);
+                if (slot) slot.classList.add('current-pick');
+            } else {
+                const count = team === 'blue' ? pickCount.blue + 1 : pickCount.red + 1;
+                const slot = document.getElementById(`${team}Pick${count}`);
+                if (slot) slot.classList.add('current-pick');
+            }
+        }
+
+        function nextPhase() {
+            currentPhaseIndex++;
+            updateCurrentTurn();
+        }
+
+        function selectChampion(championName) {
+            if (bannedChampions.includes(championName) || pickedChampions.includes(championName)) {
+                return;
+            }
+
+            const phase = phases[currentPhaseIndex];
+            if (!phase) return;
+            
+            const [team, action] = phase.split('-');
+            
+            if (action === 'ban') {
+                bannedChampions.push(championName);
+                banCount[team]++;
+                const slot = document.getElementById(`${team}Ban${banCount[team]}`);
+                if (slot) {
+                    slot.textContent = championName;
+                    slot.classList.add('filled');
+                }
+                
+                // Mark champion as banned
+                document.querySelectorAll(`[data-champion="${championName}"]`).forEach(card => {
+                    card.classList.add('banned');
+                    card.innerHTML += '<div class="ban-overlay">BANNED</div>';
+                });
+                
+            } else if (action === 'pick') {
+                pickedChampions.push(championName);
+                pickCount[team]++;
+                const slot = document.getElementById(`${team}Pick${pickCount[team]}`);
+                if (slot) {
+                    slot.textContent = championName;
+                    slot.classList.add('filled');
+                }
+                
+                // Mark champion as picked
+                document.querySelectorAll(`[data-champion="${championName}"]`).forEach(card => {
+                    card.classList.add('picked');
+                });
+            }
+            
+            nextPhase();
+        }
+
+        function resetDraft() {
+            // Reset counters
+            banCount = { blue: 0, red: 0 };
+            pickCount = { blue: 0, red: 0 };
+            bannedChampions = [];
+            pickedChampions = [];
+            currentPhaseIndex = 0;
+            
+            // Reset all slots
+            for (let team of ['blue', 'red']) {
+                for (let i = 1; i <= 4; i++) {
+                    const banSlot = document.getElementById(`${team}Ban${i}`);
+                    if (banSlot) {
+                        banSlot.textContent = `Ban ${i}`;
+                        banSlot.classList.remove('filled', 'current-pick');
+                    }
+                }
+                for (let i = 1; i <= 5; i++) {
+                    const pickSlot = document.getElementById(`${team}Pick${i}`);
+                    if (pickSlot) {
+                        pickSlot.textContent = `Pick ${i}`;
+                        pickSlot.classList.remove('filled', 'current-pick');
+                    }
+                }
+            }
+            
+            // Reset champion cards
+            document.querySelectorAll('.champion-card').forEach(card => {
+                card.classList.remove('banned', 'picked');
+                const overlay = card.querySelector('.ban-overlay');
+                if (overlay) overlay.remove();
+            });
+            
+            // Reset current turn
+            updateCurrentTurn();
+        }
+
+        // Add click event listeners to champion cards
+        document.querySelectorAll('.champion-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const championName = this.getAttribute('data-champion');
+                selectChampion(championName);
+            });
+        });
+
+        // Initialize
+        updateCurrentTurn();
+    </script>
+</body>
+</html>
